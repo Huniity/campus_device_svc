@@ -38,7 +38,7 @@ class DeviceUnit:
     Represents a physical unit of a device.
     """
     id: str
-    unit_id: str
+    model_id: str
     serial_number: str
     loan_id: str | None = None
     status: DeviceAvailability = DeviceAvailability.UNAVAILABLE
