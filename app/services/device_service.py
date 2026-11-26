@@ -1,0 +1,96 @@
+
+
+from dataclasses import replace
+
+from app.models.devices import DeviceModel, DeviceUnit, DeviceAvailability
+from app.repos.device_repo import DeviceRepo
+
+
+UPDATABLE_FIELDS = {"name", "description", "brand", "model", "color", "category", "thumbnail"}
+
+
+def list_devices(repo: DeviceRepo) -> list[DeviceModel]:
+    """
+    Lists all device models.
+    """
+    return repo.list_models()
+
+
+def get_device(repo: DeviceRepo, model_id: str) -> DeviceModel | None:
+    """
+    Retrieves a device model.
+    """
+    return repo.get_model(model_id)
+
+
+def create_device(repo: DeviceRepo, device_data: dict) -> DeviceModel:
+    """
+    Creates a new device model.
+    """
+    device = DeviceModel(**device_data)
+    repo.create_model(device)
+    return device
+
+
+def update_device(repo: DeviceRepo, model_id: str, device_data: dict) -> DeviceModel | None:
+    """
+    Updates an existing device model.
+    """
+
+    device = get_device(repo, model_id)
+
+    if device is None:
+        return None
+
+    for field in device_data:
+        if field not in UPDATABLE_FIELDS:
+            raise ValueError(f"Can't update this field: {field}")
+
+    updated = replace(device, **device_data)
+
+    repo.update_model(updated)
+    return updated
+
+
+def delete_device(repo: DeviceRepo, model_id: str) -> bool:
+    """
+    Deletes an exisiting device model.
+    """
+    device = get_device(repo, model_id)
+    
+    if device is None:
+        return False
+
+    if repo.list_units(model_id):
+        raise ValueError("Cannot delete device model '{model_id}'. Model still has units assigned.")
+
+    repo.delete_model(model_id)
+    return True
+
+
+def get_available_count(repo: DeviceRepo, model_id: str) -> int | None:
+    """
+    Returns the count of an available device model.
+    """
+    device = repo.get_model(model_id)
+
+    if device is None:
+        return None
+
+    units = repo.list_units(model_id)
+
+    return sum(1 for unit in units if unit.status is DeviceAvailability.AVAILABLE)
+
+
+def assign_device(repo: DeviceRepo, model_id: str, loan_id: str) -> DeviceUnit | None:
+    """
+    Assigns an available unit to a loan.
+    """
+    return repo.assign_unit(model_id, loan_id)
+
+
+def return_device(repo: DeviceRepo, loan_id: str) -> bool:
+    """
+    Return the unit linked to a loan.
+    """
+    return repo.return_unit(loan_id)

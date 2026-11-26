@@ -14,6 +14,22 @@ The service represents devices at two levels:
 Each unit's `status` is a `DeviceAvailability` value: `available`, `allocated`,
 or `unavailable`. New units default to `unavailable`.
 
+## Device service
+
+The service layer in `app/services/device_service.py` provides operations for
+catalog models and their physical units:
+
+- `list_devices`, `get_device`, and `create_device` list, retrieve, and create
+  catalog models.
+- `update_device` updates model details other than the model's `id`. It returns
+  `None` if the model does not exist.
+- `delete_device` removes a model only when it has no units assigned to it.
+- `get_available_count` returns the number of available units, or `None` if
+  the model does not exist.
+- `assign_device` assigns an available unit to a loan, and `return_device`
+  returns the unit associated with a loan. Both operations are delegated to
+  the repository.
+
 ## API schemas
 
 The Pydantic schemas in `app/schemas/device.py` define these API payloads:
