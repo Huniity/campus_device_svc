@@ -1,0 +1,9 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "COSMOS_ENDPOINT": "https://example-cosmos.documents.azure.com:443/",
+    "COSMOS_DATABASE_ID": "example-db",
+    "COSMOS_CONTAINER_ID": "example-container"
+  }
+}

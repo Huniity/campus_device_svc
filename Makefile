@@ -14,3 +14,6 @@ apply:
 
 destroy:
 	terraform destroy -var-file=terraforms.tfvars
+
+test:
+	uv run pytest -v
