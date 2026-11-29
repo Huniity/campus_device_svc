@@ -11,14 +11,14 @@ UPDATABLE_FIELDS = {"name", "description", "brand", "model", "color", "category"
 
 def list_devices(repo: DeviceRepo) -> list[DeviceModel]:
     """
-    Lists all device models.
+    Gets all device models.
     """
     return repo.list_models()
 
 
 def get_device(repo: DeviceRepo, model_id: str) -> DeviceModel | None:
     """
-    Retrieves a device model.
+    Gets a device model by its ID.
     """
     return repo.get_model(model_id)
 
@@ -34,7 +34,7 @@ def create_device(repo: DeviceRepo, device_data: dict) -> DeviceModel:
 
 def update_device(repo: DeviceRepo, model_id: str, device_data: dict) -> DeviceModel | None:
     """
-    Updates an existing device model.
+    Updates an existing device model using only some of the fields as editable.
     """
 
     device = get_device(repo, model_id)
@@ -44,7 +44,7 @@ def update_device(repo: DeviceRepo, model_id: str, device_data: dict) -> DeviceM
 
     for field in device_data:
         if field not in UPDATABLE_FIELDS:
-            raise ValueError(f"Can't update this field: {field}")
+            raise ValueError(f"This field {field} is not updatable. Only the following fields are updatable: {UPDATABLE_FIELDS}")
 
     updated = replace(device, **device_data)
 
