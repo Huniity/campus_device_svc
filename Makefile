@@ -17,3 +17,8 @@ destroy:
 
 test:
 	uv run pytest -v
+
+requirements:
+	uv pip compile pyproject.toml \
+  	--python-version 3.15 \
+  	-o requirements.txt
