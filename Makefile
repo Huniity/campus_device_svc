@@ -22,3 +22,7 @@ requirements:
 	uv pip compile pyproject.toml \
   	--python-version 3.15 \
   	-o requirements.txt
+
+
+deploy-tests: test
+	func azure functionapp publish campus-tests-device-func-ad27 --python
