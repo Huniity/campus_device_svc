@@ -1,0 +1,23 @@
+
+
+name: Device Service Repository CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    name: Pytests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up UV dependency manager
+        uses: astral-sh/setup-uv@v10
+      - name: Install dependencies using UV
+        run: uv sync --frozen
+      - name: Run tests using Pytest
+        run: uv run --frozen pytest -v
