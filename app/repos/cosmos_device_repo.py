@@ -36,11 +36,11 @@ class CosmosDeviceRepo:
         )
 
         self.models_container = database.get_container_client(
-            "device_models"
+            "device_models_container"
         )
 
         self.units_container = database.get_container_client(
-            "device_units"
+            "device_units_container"
         )
 
     def list_models(self) -> list[DeviceModel]:
@@ -87,7 +87,7 @@ class CosmosDeviceRepo:
         If the device model does not exist, it will create a new one.
         """
         document = asdict(device)
-        self.models_container.replace_item(
+        self.models_container.upsert_item(
             body=document
         )
 
