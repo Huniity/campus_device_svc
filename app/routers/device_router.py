@@ -12,7 +12,7 @@ bp = func.Blueprint()
 
 
 @bp.function_name(name="ListDevices")
-@bp.route(route="api/devices", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+@bp.route(route="devices", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
 def list_devices(req: func.HttpRequest) -> func.HttpResponse:
     """
     Gets all device models.
@@ -37,7 +37,7 @@ def list_devices(req: func.HttpRequest) -> func.HttpResponse:
 
 
 @bp.function_name(name="GetDevice")
-@bp.route(route="api/devices/{model_id}", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+@bp.route(route="devices/{model_id}", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
 def get_device(req: func.HttpRequest) -> func.HttpResponse:
     """
     Gets a device model by its ID. 
