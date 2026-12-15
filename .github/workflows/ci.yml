@@ -4,9 +4,9 @@ name: Device Service Repository CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "dev" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "dev" ]
 
 permissions:
   contents: read
@@ -19,9 +19,18 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
       - name: Set up UV dependency manager
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
       - name: Install dependencies using UV
         run: uv sync --frozen
+
       - name: Run tests using Pytest
         run: uv run --frozen pytest -v
+
+      - name: Ruff Linting Check
+        run: uv run --frozen ruff check .
+
+      - name: Ruff Formating Check
+        run: uv run --frozen ruff format --check .
