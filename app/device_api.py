@@ -1,5 +1,3 @@
-
-
 from fastapi import FastAPI
 
 from app.routers.device_router import router as device_router

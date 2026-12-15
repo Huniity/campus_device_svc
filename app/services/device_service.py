@@ -1,12 +1,17 @@
-
-
 from dataclasses import replace
 
-from app.models.devices import DeviceModel, DeviceUnit, DeviceAvailability
+from app.models.devices import DeviceAvailability, DeviceModel, DeviceUnit
 from app.repos.device_repo import DeviceRepo
 
-
-UPDATABLE_FIELDS = {"name", "description", "brand", "model", "color", "category", "thumbnail"}
+UPDATABLE_FIELDS = {
+    "name",
+    "description",
+    "brand",
+    "model",
+    "color",
+    "category",
+    "thumbnail",
+}
 
 
 def list_devices(repo: DeviceRepo) -> list[DeviceModel]:
@@ -32,7 +37,9 @@ def create_device(repo: DeviceRepo, device_data: dict) -> DeviceModel:
     return device
 
 
-def update_device(repo: DeviceRepo, model_id: str, device_data: dict) -> DeviceModel | None:
+def update_device(
+    repo: DeviceRepo, model_id: str, device_data: dict
+) -> DeviceModel | None:
     """
     Updates an existing device model using only some of the fields as editable.
     """
@@ -44,7 +51,9 @@ def update_device(repo: DeviceRepo, model_id: str, device_data: dict) -> DeviceM
 
     for field in device_data:
         if field not in UPDATABLE_FIELDS:
-            raise ValueError(f"This field {field} is not updatable. Only the following fields are updatable: {UPDATABLE_FIELDS}")
+            raise ValueError(
+                f"This field {field} is not updatable. Only the following fields are updatable: {UPDATABLE_FIELDS}"
+            )
 
     updated = replace(device, **device_data)
 
@@ -57,12 +66,14 @@ def delete_device(repo: DeviceRepo, model_id: str) -> bool:
     Deletes an exisiting device model.
     """
     device = get_device(repo, model_id)
-    
+
     if device is None:
         return False
 
     if repo.list_units(model_id):
-        raise ValueError("Cannot delete device model '{model_id}'. Model still has units assigned.")
+        raise ValueError(
+            "Cannot delete device model '{model_id}'. Model still has units assigned."
+        )
 
     repo.delete_model(model_id)
     return True

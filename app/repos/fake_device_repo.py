@@ -1,5 +1,3 @@
-
-
 from dataclasses import replace
 
 from app.models.devices import DeviceAvailability, DeviceModel, DeviceUnit
@@ -33,12 +31,8 @@ class FakeDeviceRepo:
         if model_id in self.models:
             del self.models[model_id]
 
-
     def list_units(self, model_id: str) -> list[DeviceUnit]:
-        return [
-            unit for unit in self.units.values()
-            if unit.model_id == model_id
-        ]
+        return [unit for unit in self.units.values() if unit.model_id == model_id]
 
     def assign_unit(self, model_id: str, loan_id: str) -> DeviceUnit | None:
         for unit in self.units.values():
@@ -56,9 +50,7 @@ class FakeDeviceRepo:
         for unit in self.list_units(model_id):
             if unit.status == DeviceAvailability.AVAILABLE:
                 allocated_unit = replace(
-                    unit,
-                    status=DeviceAvailability.ALLOCATED,
-                    loan_id=loan_id
+                    unit, status=DeviceAvailability.ALLOCATED, loan_id=loan_id
                 )
 
                 self.units[unit.id] = allocated_unit
@@ -68,11 +60,9 @@ class FakeDeviceRepo:
 
     def return_unit(self, loan_id: str) -> bool:
         for unit in self.units.values():
-            if (unit.loan_id == loan_id and unit.status == DeviceAvailability.ALLOCATED):
+            if unit.loan_id == loan_id and unit.status == DeviceAvailability.ALLOCATED:
                 returned_unit = replace(
-                    unit,
-                    status=DeviceAvailability.AVAILABLE,
-                    loan_id=None
+                    unit, status=DeviceAvailability.AVAILABLE, loan_id=None
                 )
 
                 self.units[unit.id] = returned_unit

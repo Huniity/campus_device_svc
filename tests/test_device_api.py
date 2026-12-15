@@ -1,7 +1,6 @@
-
+from app.models.devices import DeviceModel
 from app.repos.fake_device_repo import FakeDeviceRepo
 from app.services import device_service
-from app.models.devices import DeviceModel
 
 
 def test_list_devices_empty():
@@ -23,7 +22,7 @@ def test_create_and_get_device():
         "model": "MacBook Pro",
         "color": "Sideral Gray",
         "category": "Laptop",
-        "thumbnail": "macbook16inch.png"
+        "thumbnail": "macbook16inch.png",
     }
 
     created = device_service.create_device(repo, device_data)

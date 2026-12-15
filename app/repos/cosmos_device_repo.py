@@ -1,4 +1,3 @@
-
 from dataclasses import asdict
 
 from azure.cosmos import CosmosClient
@@ -9,39 +8,26 @@ from app.models.devices import DeviceAvailability, DeviceModel, DeviceUnit
 
 class CosmosDeviceRepo:
     """
-    This repository is an implementation of the DeviceRepo that uses Azure Cosmos DB (NOSQL). 
-    This works as a layer between the service and the DB. 
+    This repository is an implementation of the DeviceRepo that uses Azure Cosmos DB (NOSQL).
+    This works as a layer between the service and the DB.
     It prevents users from direct accesses to the DB.
     With this it's also possible to change the DB implementation without having any effects on the service layer.
     """
-    def __init__(
-        self,
-        endpoint: str,
-        key: str,
-        database_name: str
-    ):
+
+    def __init__(self, endpoint: str, key: str, database_name: str):
         """
         Initializes the CosmosDeviceRepo with the given Cosmos DB connection parameters.
         self.client is the CosmosClient instance used to interact with the Cosmos DB.
         self.models_container is the container for device models.
         self.units_container is the container for device units.
         """
-        self.client = CosmosClient(
-            endpoint,
-            credential=key
-        )
+        self.client = CosmosClient(endpoint, credential=key)
 
-        database = self.client.get_database_client(
-            database_name
-        )
+        database = self.client.get_database_client(database_name)
 
-        self.models_container = database.get_container_client(
-            "device_models_container"
-        )
+        self.models_container = database.get_container_client("device_models_container")
 
-        self.units_container = database.get_container_client(
-            "device_units_container"
-        )
+        self.units_container = database.get_container_client("device_units_container")
 
     def list_models(self) -> list[DeviceModel]:
         """
@@ -50,10 +36,7 @@ class CosmosDeviceRepo:
         """
         documents = self.models_container.read_all_items()
 
-        return [
-            self._to_model(document)
-            for document in documents
-        ]
+        return [self._to_model(document) for document in documents]
 
     def get_model(self, model_id: str) -> DeviceModel | None:
         """
@@ -62,8 +45,7 @@ class CosmosDeviceRepo:
         """
         try:
             document = self.models_container.read_item(
-                item=model_id,
-                partition_key=model_id
+                item=model_id, partition_key=model_id
             )
 
             return self._to_model(document)
@@ -76,10 +58,8 @@ class CosmosDeviceRepo:
         This method creates a new device model in the Cosmos DB.
         """
         document = asdict(device)
-        
-        self.models_container.create_item(
-            body=document
-        )
+
+        self.models_container.create_item(body=document)
 
     def update_model(self, device: DeviceModel) -> None:
         """
@@ -87,9 +67,7 @@ class CosmosDeviceRepo:
         If the device model does not exist, it will create a new one.
         """
         document = asdict(device)
-        self.models_container.upsert_item(
-            body=document
-        )
+        self.models_container.upsert_item(body=document)
 
     def delete_model(self, model_id: str) -> None:
         """
@@ -97,32 +75,23 @@ class CosmosDeviceRepo:
         If the device model does not exist, it will do nothing.
         """
         try:
-            self.models_container.delete_item(
-                item=model_id,
-                partition_key=model_id
-            )
+            self.models_container.delete_item(item=model_id, partition_key=model_id)
         except CosmosResourceNotFoundError:
             pass
-
 
     def list_units(self, model_id: str) -> list[DeviceUnit]:
         """
         This method lists all device units for a given model ID from the Cosmos DB.
         Returns a list of DeviceUnit instances.
         """
-        
+
         documents = self.units_container.query_items(
             query="SELECT * FROM c WHERE c.model_id = @model_id",
-            parameters=[
-                {"name": "@model_id", "value": model_id}
-            ],
-            partition_key=model_id
+            parameters=[{"name": "@model_id", "value": model_id}],
+            partition_key=model_id,
         )
 
-        return [
-            self._to_unit(document)
-            for document in documents
-        ]
+        return [self._to_unit(document) for document in documents]
 
     @staticmethod
     def _to_model(document: dict) -> DeviceModel:
@@ -137,7 +106,7 @@ class CosmosDeviceRepo:
             model=document["model"],
             color=document["color"],
             category=document["category"],
-            thumbnail=document["thumbnail"]
+            thumbnail=document["thumbnail"],
         )
 
     @staticmethod
