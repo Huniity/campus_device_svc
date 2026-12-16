@@ -8,6 +8,7 @@ on:
   pull_request:
     branches: [ "main", "dev" ]
 
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,9 @@ jobs:
 
       - name: Ruff Linting Check
         run: uv run --frozen ruff check .
+
+      - name: Ruff Formatting Check
+        run: uv run --frozen ruff format --check .
 
   test:
     name: Pytests
