@@ -95,6 +95,7 @@ dependencies = [
     { name = "azure-functions" },
     { name = "azure-identity" },
     { name = "fastapi" },
+    { name = "pyjwt", extra = ["crypto"] },
     { name = "uvicorn" },
 ]
 
@@ -110,6 +111,7 @@ requires-dist = [
     { name = "azure-functions", specifier = ">=2.4.0" },
     { name = "azure-identity", specifier = ">=1.27.0" },
     { name = "fastapi", specifier = ">=0.165.0" },
+    { name = "pyjwt", extras = ["crypto"], specifier = ">=2.15.1" },
     { name = "uvicorn", specifier = ">=0.54.0" },
 ]
 

@@ -56,7 +56,9 @@ pydantic==2.14.4
 pydantic-core==2.50.5
     # via pydantic
 pyjwt==2.15.1
-    # via msal
+    # via
+    #   campus-device-service (pyproject.toml)
+    #   msal
 requests==2.34.2
     # via
     #   azure-core
