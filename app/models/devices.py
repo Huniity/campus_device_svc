@@ -10,6 +10,7 @@ class DeviceAvailability(str, Enum):
     AVAILABLE = "available"
     ALLOCATED = "allocated"
     UNAVAILABLE = "unavailable"
+    RETURNED = "returned"
 
 
 @dataclass

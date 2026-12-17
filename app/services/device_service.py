@@ -57,7 +57,7 @@ def update_device(
 
     updated = replace(device, **device_data)
 
-    repo.update_model(updated)
+    repo.update_model(model_id, device_data)
     return updated
 
 
@@ -88,9 +88,16 @@ def get_available_count(repo: DeviceRepo, model_id: str) -> int | None:
     if device is None:
         return None
 
-    units = repo.list_units(model_id)
+    return count_available_units(repo.list_units(model_id))
 
-    return sum(1 for unit in units if unit.status is DeviceAvailability.AVAILABLE)
+
+def count_available_units(units: list[dict]) -> int:
+    return sum(
+        1
+        for unit in units
+        if unit["status"] == DeviceAvailability.AVAILABLE.value
+        and not unit.get("loan_id")
+    )
 
 
 def assign_device(repo: DeviceRepo, model_id: str, loan_id: str) -> DeviceUnit | None:
