@@ -28,7 +28,8 @@ class AvailabilityResponse(BaseModel):
     model_id: str
     total_units: int = Field(ge=0, description="The total number of device units")
     available_units: int = Field(
-        ge=0, description="Number of available units for the device model that can be loaned"
+        ge=0,
+        description="Number of available units for the device model that can be loaned",
     )
 
 
