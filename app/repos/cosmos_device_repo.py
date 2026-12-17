@@ -1,5 +1,6 @@
 from dataclasses import asdict
 
+from azure.core import MatchConditions
 from azure.cosmos import CosmosClient
 from azure.cosmos.exceptions import CosmosResourceNotFoundError
 
@@ -61,13 +62,16 @@ class CosmosDeviceRepo:
 
         self.models_container.create_item(body=document)
 
-    def update_model(self, device: DeviceModel) -> None:
-        """
-        This method updates an existing device model in the Cosmos DB.
-        If the device model does not exist, it will create a new one.
-        """
-        document = asdict(device)
-        self.models_container.upsert_item(body=document)
+    def update_model(self, model_id: str, changes: dict) -> dict:
+        operations = [
+            {"op": "set", "path": f"/{field}", "value": value}
+            for field, value in changes.items()
+        ]
+        return self.models_container.patch_item(
+            item=model_id,
+            partition_key=model_id,
+            patch_operations=operations,
+        )
 
     def delete_model(self, model_id: str) -> None:
         """
@@ -79,19 +83,121 @@ class CosmosDeviceRepo:
         except CosmosResourceNotFoundError:
             pass
 
-    def list_units(self, model_id: str) -> list[DeviceUnit]:
+    def list_units(self, model_id: str) -> list[dict]:
         """
         This method lists all device units for a given model ID from the Cosmos DB.
-        Returns a list of DeviceUnit instances.
         """
+        self.models_container.read_item(item=model_id, partition_key=model_id)
 
         documents = self.units_container.query_items(
-            query="SELECT * FROM c WHERE c.model_id = @model_id",
-            parameters=[{"name": "@model_id", "value": model_id}],
+            query="SELECT * FROM c",
             partition_key=model_id,
         )
 
-        return [self._to_unit(document) for document in documents]
+        return [
+            {
+                "id": document["id"],
+                "model_id": document["model_id"],
+                "serial_number": document["serial_number"],
+                "status": document["status"],
+                "loan_id": document.get("loan_id"),
+            }
+            for document in documents
+        ]
+
+    def create_unit(self, model_id: str, serial_number: str) -> dict:
+        """
+        This method creates a new device unit in the Cosmos DB.
+        """
+        self.models_container.read_item(item=model_id, partition_key=model_id)
+        unit = {
+            "id": serial_number,
+            "model_id": model_id,
+            "serial_number": serial_number,
+            "status": DeviceAvailability.AVAILABLE.value,
+            "loan_id": None,
+        }
+        return self.units_container.create_item(body=unit)
+
+    def reserve_unit(self, model_id: str, unit_id: str, loan_id: str) -> dict:
+        """
+        This method reserves a device unit for a loan in the Cosmos DB.
+        """
+        return self.units_container.patch_item(
+            item=unit_id,
+            partition_key=model_id,
+            patch_operations=[
+                {
+                    "op": "set",
+                    "path": "/status",
+                    "value": DeviceAvailability.ALLOCATED.value,
+                },
+                {"op": "set", "path": "/loan_id", "value": loan_id},
+            ],
+            filter_predicate=(
+                'FROM c WHERE c.status = "available" '
+                "AND (NOT IS_DEFINED(c.loan_id) OR IS_NULL(c.loan_id))"
+            ),
+        )
+
+    def update_loan_unit(
+        self,
+        model_id: str,
+        unit_id: str,
+        loan_id: str,
+        status: str,
+    ) -> dict:
+        """
+        This method updates the status of a device unit for a loan in the Cosmos DB.
+        """
+        unit = self.units_container.read_item(
+            item=unit_id,
+            partition_key=model_id,
+        )
+        current_status = unit.get("status")
+
+        if unit.get("loan_id") != loan_id:
+            raise ValueError("Loan does not match the device unit")
+        if (current_status, status) != (
+            DeviceAvailability.ALLOCATED.value,
+            DeviceAvailability.RETURNED.value,
+        ):
+            raise ValueError("Invalid loan status transition")
+
+        return self.units_container.patch_item(
+            item=unit_id,
+            partition_key=model_id,
+            patch_operations=[{"op": "set", "path": "/status", "value": status}],
+            etag=unit["_etag"],
+            match_condition=MatchConditions.IfNotModified,
+        )
+
+    def update_unit_status(self, model_id: str, unit_id: str, status: str) -> dict:
+        """
+        This method updates the status of a device unit in the Cosmos DB.
+        """
+        operations = [{"op": "set", "path": "/status", "value": status}]
+        if status == DeviceAvailability.AVAILABLE.value:
+            operations.append({"op": "set", "path": "/loan_id", "value": None})
+
+        if status == DeviceAvailability.AVAILABLE.value:
+            filter_predicate = (
+                'FROM c WHERE c.status = "returned" OR '
+                '((c.status = "available" OR c.status = "unavailable") '
+                "AND (NOT IS_DEFINED(c.loan_id) OR IS_NULL(c.loan_id)))"
+            )
+        else:
+            filter_predicate = (
+                'FROM c WHERE (c.status = "available" OR c.status = "unavailable") '
+                "AND (NOT IS_DEFINED(c.loan_id) OR IS_NULL(c.loan_id))"
+            )
+
+        return self.units_container.patch_item(
+            item=unit_id,
+            partition_key=model_id,
+            patch_operations=operations,
+            filter_predicate=filter_predicate,
+        )
 
     @staticmethod
     def _to_model(document: dict) -> DeviceModel:
