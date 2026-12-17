@@ -26,3 +26,4 @@ requirements:
 
 deploy-tests: test
 	func azure functionapp publish campus-tests-device-func-ad27 --python
+	
