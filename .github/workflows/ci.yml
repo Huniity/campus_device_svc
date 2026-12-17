@@ -3,10 +3,8 @@
 name: Device Service Repository CI
 
 on:
-  push:
-    branches: [ "main", "dev" ]
   pull_request:
-    branches: [ "main", "dev" ]
+    branches: [ main, dev]
 
   workflow_call:
   workflow_dispatch:

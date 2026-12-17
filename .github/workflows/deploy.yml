@@ -1,11 +1,20 @@
 
 
-name: Device Service - Deploy Tests
+name: Device Service - Deploy Pipeline
 
 on:
   push:
-    branches: ["main"]
+    branches: [dev, main]
+
   workflow_dispatch:
+    inputs:
+      target_environment:
+        description: "Environment to be deployed"
+        required: true
+        type: choice
+        options:
+          - staging
+          - prod
 
 permissions:
   contents: read
@@ -15,11 +24,13 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: Deploy to Azure Tests
+    name: Deploy to Azure
     needs: ci
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: tests
+
+    environment:
+      name: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/dev' && 'dev' || 'tests') || inputs.target_environment }}
 
     steps:
       - name: Checkout code
@@ -28,7 +39,7 @@ jobs:
       - name: Deploy Azure Function
         uses: Azure/functions-action@v1
         with:
-          app-name: campus-tests-device-func-ad27
+          app-name: ${{ vars.FUNCTION_APP_NAME }}
           package: .
           sku: flexconsumption
           remote-build: true
@@ -36,8 +47,10 @@ jobs:
           publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
 
       - name: Verify API
+        env:
+          FUNCTION_APP_URL: ${{ vars.FUNCTION_APP_URL }}
         run: |
           curl --fail --silent --show-error \
             --connect-timeout 10 --max-time 30 \
             --retry 5 --retry-delay 5 \
-            https://campus-tests-device-func-ad27.azurewebsites.net/api/devices
+            "$FUNCTION_APP_URL/api/devices"
